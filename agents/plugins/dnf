@@ -297,7 +297,7 @@ count_security_updates() {
 
 get_last_upgrade_dnf5() {
     local -a ids
-    local history id_list begin i
+    local history id_list info begin i
 
     history=$(dnf5 history list 2>/dev/null) || true
     id_list=$(awk '$1 ~ /^[0-9]+$/ {print $1}' <<< "$history" | sort -rn | head -n "$HISTORY_DEPTH") || true
@@ -306,10 +306,10 @@ get_last_upgrade_dnf5() {
     # The first batch (newest first) with an upgrade contains the latest one.
     # "Begin time" is YYYY-MM-DD HH:MM:SS, so the string maximum is the latest.
     for (( i = 0; i < ${#ids[@]}; i += HISTORY_BATCH )); do
-        begin=$(dnf5 history info "${ids[@]:i:HISTORY_BATCH}" 2>/dev/null \
-            | awk '/^Begin time/ {sub(/^Begin time *: */, ""); begin = $0}
-                   /^[[:space:]]+Upgrade[[:space:]]/ && begin > last {last = begin}
-                   END {print last}')
+        info=$(dnf5 history info "${ids[@]:i:HISTORY_BATCH}" 2>/dev/null) || true
+        begin=$(awk '/^Begin time/ {sub(/^Begin time *: */, ""); begin = $0}
+                     /^[[:space:]]+Upgrade[[:space:]]/ && begin > last {last = begin}
+                     END {print last}' <<< "$info")
         if [[ -n "$begin" ]]; then
             date -d "$begin" +"%s" 2>/dev/null
             return
