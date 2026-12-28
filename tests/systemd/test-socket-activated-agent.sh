@@ -70,7 +70,7 @@ echo "==> Waiting for the refresh to write ${CACHE}"
 for _ in $(seq 120); do
     if docker exec "${container}" test -s "${CACHE}"; then
         echo "==> Second agent query"
-        output=$(query_agent)
+        output=$(set -e; query_agent)
         echo "${output}"
         if grep -q '^ERROR:' <<< "${output}"; then
             echo "FAIL: second query still reports an error" >&2
